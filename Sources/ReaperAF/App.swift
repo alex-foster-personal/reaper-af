@@ -10,7 +10,7 @@ struct ReaperApp: App {
 
 struct RootView: View {
     @StateObject private var chrome: ChromeStore
-    @State private var tab: String
+    @ViewState private var tab: String
     private let pane: ResponsiblePane
 
     @MainActor
@@ -89,7 +89,7 @@ final class ChromeStore: ObservableObject {
 
 struct ChromePane: View {
     @ObservedObject var store: ChromeStore
-    @State private var killing: ChromeTasks.Item?
+    @ViewState private var killing: ChromeTasks.Item?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {

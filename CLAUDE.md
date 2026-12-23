@@ -17,3 +17,4 @@ Rules:
 - `--chrome`, `--chrome-kill` and running the app with no flags take focus or open windows. Do not use them as tests.
 - A value that cannot be read stays absent. Never substitute 0.
 - Never drop the start-time check before signalling.
+- Use `@ViewState`, not `@State`: see `ViewState.swift`. `@State` does not build with the Command Line Tools and the macOS 27 SDK.

@@ -331,11 +331,11 @@ final class RespStore: ObservableObject {
 // ---------------------------------------------------------------- views
 struct ResponsiblePane: View {
     @StateObject private var store: RespStore
-    @State private var order = [KeyPathComparator(\RespRow.mem, order: .reverse)]
-    @State private var onlyWeak: Bool
-    @State private var search: String
-    @State private var selection: RespRow.ID?
-    @State private var killing: (RespRow, Bool)?
+    @ViewState private var order = [KeyPathComparator(\RespRow.mem, order: .reverse)]
+    @ViewState private var onlyWeak: Bool
+    @ViewState private var search: String
+    @ViewState private var selection: RespRow.ID?
+    @ViewState private var killing: (RespRow, Bool)?
 
     @MainActor
     init(store: RespStore? = nil, search: String = "", onlyWeak: Bool = false) {
