@@ -1,0 +1,6 @@
+#!/bin/bash
+# Who owns a PID or a path?
+#   reaper-af-who PID [...]      JSON: group, agent session, responsible app, parent chain
+#   reaper-af-who --path DIR     JSON: your processes with a cwd, binary or open file inside DIR
+#                                exit 0 none, 1 some, 3 UNKNOWN
+exec /usr/bin/python3 -I "$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)/sampler/responsible.py" who "$@"
