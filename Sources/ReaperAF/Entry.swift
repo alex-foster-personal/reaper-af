@@ -10,12 +10,13 @@ enum Entry {
     reaper-af --responsible-kill PID:START [...] [--force]
     reaper-af --chrome                            Chrome's Task Manager, ranked by memory
     reaper-af --chrome-kill PID                   press Chrome's "End task" for that process
+    reaper-af --render-preview DIR                draw the window with made-up processes to PNG files
     reaper-af --selftest                          check the pure rules; kills nothing
     reaper-af --help
     """
 
     static let knownFlags: Set<String> = ["--tab", "--responsible", "--json", "--responsible-kill",
-                                          "--force", "--chrome", "--chrome-kill", "--selftest", "--help"]
+                                          "--force", "--chrome", "--chrome-kill", "--render-preview", "--selftest", "--help"]
 
     @MainActor static func main() {
         let args = Array(CommandLine.arguments.dropFirst())
@@ -40,6 +41,13 @@ enum Entry {
         if let i = args.firstIndex(of: "--chrome-kill") {
             guard i + 1 < args.count, let pid = Int(args[i + 1]) else { fail("--chrome-kill needs a PID") }
             exit(chromeKill(pid))
+        }
+        if let i = args.firstIndex(of: "--render-preview") {
+            guard i + 1 < args.count else { fail("--render-preview needs a folder") }
+            do {
+                print(try Preview.write(to: URL(fileURLWithPath: args[i + 1])).joined(separator: "\n"))
+                exit(0)
+            } catch { fail("\(error)") }
         }
         ReaperApp.main()
     }

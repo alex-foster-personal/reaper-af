@@ -286,11 +286,18 @@ final class RespStore: ObservableObject {
     @Published var busy = false
     @Published var message: String?
     private var loop: Task<Void, Never>?
+    private let live: Bool
+
+    /// `fixed` shows one given sample and never runs the sampler. Only `--render-preview` uses it.
+    init(fixed: RespSample? = nil) {
+        live = fixed == nil
+        sample = fixed
+    }
 
     /// Refresh every 5s while the tab is on screen, like Activity Monitor's default. Nothing
     /// runs while the tab is hidden, so the tab costs nothing when nobody is looking.
     func start() {
-        guard loop == nil else { return }
+        guard live, loop == nil else { return }
         loop = Task { [weak self] in
             while !Task.isCancelled {
                 await self?.refresh()
@@ -323,12 +330,19 @@ final class RespStore: ObservableObject {
 
 // ---------------------------------------------------------------- views
 struct ResponsiblePane: View {
-    @StateObject private var store = RespStore()
+    @StateObject private var store: RespStore
     @State private var order = [KeyPathComparator(\RespRow.mem, order: .reverse)]
-    @State private var onlyWeak = false
-    @State private var search = ""
+    @State private var onlyWeak: Bool
+    @State private var search: String
     @State private var selection: RespRow.ID?
     @State private var killing: (RespRow, Bool)?
+
+    @MainActor
+    init(store: RespStore? = nil, search: String = "", onlyWeak: Bool = false) {
+        _store = StateObject(wrappedValue: store ?? RespStore())
+        _search = State(initialValue: search)
+        _onlyWeak = State(initialValue: onlyWeak)
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -421,7 +435,7 @@ struct ResponsiblePane: View {
                     .width(56)
                 TableColumn("Ports", value: \RespRow.ports) { r in Text(Fmt.int(r.ports)).monospacedDigit() }
                     .width(56)
-                TableColumn("PID", value: \RespRow.pid) { r in Text(r.pid < 0 ? "" : "\(r.pid)").monospacedDigit() }
+                TableColumn("PID", value: \RespRow.pid) { r in Text(verbatim: r.pid < 0 ? "" : "\(r.pid)").monospacedDigit() }
                     .width(56)
                 TableColumn("Age", value: \RespRow.ageS) { r in Text(Fmt.age(r.ageS)).monospacedDigit() }
                     .width(56)

@@ -4,6 +4,8 @@ reaper-af is a macOS process monitor that groups every process under the app mac
 
 Started Tue 22 Sep 2026 as a private tool. This public copy was cleaned up and published, with a fresh history, on Wed 23 Dec 2026.
 
+![The reaper-af window, drawn with made-up processes: groups by owner, one group opened, how each owner is known, the guesses filter, a search for node, and the Chrome tab](docs/demo.gif)
+
 It has three parts:
 
 - A command line sampler (`sampler/responsible.py`), which needs no build step.
@@ -124,6 +126,8 @@ Process figures in the app come from the sampler's JSON; the menu bar's load and
 ```
 
 The Python tests run against your live process table and can take a minute on a busy machine. One test sends a real SIGTERM to a child it started, and is skipped unless you set `REAPER_AF_LIVE_KILL=1`. Neither command opens a window or touches Chrome.
+
+`$APP --render-preview DIR` draws the real window with made-up processes to PNG files, without putting it on screen. The picture at the top is made from them.
 
 ## Uninstall
 

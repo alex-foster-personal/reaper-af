@@ -74,6 +74,11 @@ enum SelfTest {
            ["Physical", "Used", "App", "Wired", "Compressed", "Cached", "Swap", "Pressure"]
                .allSatisfy { !MemExplain.text($0).isEmpty })
 
+        // --- The drawing option, offscreen --------------------------------------------
+        let drawn = MainActor.assumeIsolated { try? Preview.groups() }
+        // A blank window packs into a few kilobytes; one with a full table does not.
+        ck("the window draws its table offscreen", (drawn?.count ?? 0) > 100_000)
+
         // --- Menu bar ---------------------------------------------------------------
         let calm = SystemStats(loadPerCore: 0.8, cores: 8, memUsedPercent: 70, swapUsedMB: 0, compressedMB: 100)
         let busy = SystemStats(loadPerCore: 12, cores: 8, memUsedPercent: 99, swapUsedMB: 900, compressedMB: 900)

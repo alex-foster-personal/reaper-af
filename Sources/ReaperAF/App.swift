@@ -9,12 +9,22 @@ struct ReaperApp: App {
 }
 
 struct RootView: View {
-    @StateObject private var chrome = ChromeStore()
-    @State private var tab: String = {
+    @StateObject private var chrome: ChromeStore
+    @State private var tab: String
+    private let pane: ResponsiblePane
+
+    @MainActor
+    init(tab: String? = nil, chrome: ChromeStore? = nil, pane: ResponsiblePane? = nil) {
+        _tab = State(initialValue: tab ?? Self.tabFromArguments)
+        _chrome = StateObject(wrappedValue: chrome ?? ChromeStore())
+        self.pane = pane ?? ResponsiblePane()
+    }
+
+    private static var tabFromArguments: String {
         let a = CommandLine.arguments
         guard let i = a.firstIndex(of: "--tab"), i + 1 < a.count, a[i + 1] == "chrome" else { return "responsible" }
         return "chrome"
-    }()
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -27,7 +37,7 @@ struct RootView: View {
                 ChromePane(store: chrome)
                     .onAppear { if chrome.tasks.isEmpty { chrome.load() } }
             } else {
-                ResponsiblePane()
+                pane
             }
         }
         .frame(minWidth: 880, minHeight: 620)
@@ -129,7 +139,7 @@ struct ChromePane: View {
         .confirmationDialog("End this Chrome task?", isPresented: .init(
             get: { killing != nil }, set: { if !$0 { killing = nil } })) {
             if let k = killing {
-                Button("End task \(k.pid)", role: .destructive) { store.end(k); killing = nil }
+                Button("End task \(String(k.pid))", role: .destructive) { store.end(k); killing = nil }
             }
             Button("Cancel", role: .cancel) { killing = nil }
         } message: {
